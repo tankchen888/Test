@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://app.beyond360group.com/sitemap.xml
