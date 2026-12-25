@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync } from 'nod
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { SITE_URL, LANGS, CONTACT, OFFICES, CLOCKS, SERVICES, BRANDS, TOURS, JGB, NEWS, T } from './content.mjs';
+import { SITE_URL, LANGS, CONTACT, OFFICES, CLOCKS, SERVICES, BRANDS, TOURS, JGB, MEMBER, NEWS, T } from './content.mjs';
 
 const src = dirname(fileURLToPath(import.meta.url)), out = process.argv[2] || join(src, '..', 'one');
 mkdirSync(out, { recursive: true });
@@ -37,7 +37,7 @@ function page(L, i) {
 <button class="btn ghost" type="button" data-send="email">${esc(t('viaMail'))}</button></div></fieldset>
 <output></output></form>`;
   const care = `<ul class="tasks"><li><a class="task" href="#survey"><b>${esc(t('survey'))}</b><span>${esc(t('surveyLead'))}</span></a></li><li><a class="task" href="#complaint"><b>${esc(t('complaint'))}</b><span>${esc(t('complaintLead'))}</span></a></li></ul>`;
-  const member = `<section class="member"><h2>${esc(t('memTitle'))}</h2><p>${esc(t('memLead'))}</p><dl>${t('memRows').map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="small">${esc(t('memNote'))}</p></section>`;
+  const member = `<section class="member"><h2>${esc(t('memTitle'))}</h2><p>${esc(t('memLead'))}</p><table><thead><tr>${t('memCols').map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t('memPlaces').map((c, n) => { const k = [null, 'pattaya', 'huahin'][n]; return `<tr><th scope="row">${esc(c)}</th>${['car', 'van'].map(v => `<td>${k ? '+' + MEMBER[v][k] : esc(t('memFree'))}</td>`).join('')}</tr>`; }).join('')}</tbody></table><p class="small">${esc(t('memNote'))}</p></section>`;
   const tours = `<h2>${esc(t('tours'))}</h2><div class="tours">${TOURS.map(([n, h, s]) => `<details><summary><b>${esc(n[i])}</b>${h ? `<span>${h}</span>` : ''}</summary><p>${esc(s[i])}</p><p><a class="btn ghost" href="#request" data-service="daytour" data-detail="${esc(n[i])}">${esc(t('tourAsk'))}</a></p></details>`).join('')}</div><p class="small">${esc(t('toursNote'))}</p>`;
   const steps = a => `<ol>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
   const wa = `https://wa.me/${CONTACT.whatsapp}`;

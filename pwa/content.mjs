@@ -37,7 +37,7 @@ export const JGB = { login: 'https://beyond360th.jgbsmart.com/users/login', rent
 const LUX = { wechat: 'Luxuria360', tel: '+66 63 886 1888', line: 'https://page.line.me/luxuria360' };
 
 // Member transfer benefit. Change the numbers here only.
-export const MEMBER = { trips: 2, pattaya: '500', huahin: '1,500' };
+export const MEMBER = { trips: 2, car: { pattaya: '500', huahin: '1,500' }, van: { pattaya: '1,000', huahin: '2,500' } }; // THB, each way
 
 export const BRANDS = [
   { id: 'living', logo: 'brand-living.png', name: ['BEYOND360 LIVING 全球卓越物業管家', 'BEYOND360 LIVING 全球卓越物业管家', 'BEYOND360 LIVING', 'BEYOND360 LIVING'] },
@@ -243,8 +243,10 @@ export const T = {
   risk: ['國外不動產投資具有風險，請詳閱文件並審慎考量再行交易。', '境外不动产投资具有风险，请详阅文件并审慎考虑后再交易。', 'Overseas property carries risk. Read all documents carefully before you commit.', 'การลงทุนอสังหาริมทรัพย์ต่างประเทศมีความเสี่ยง โปรดศึกษาเอกสารให้ครบถ้วนก่อนตัดสินใจ'],
   memTitle: ['會員接送福利', '会员接送福利', 'Member transfer benefit', 'สิทธิ์รถรับส่งสำหรับสมาชิก'],
   memLead: [`透過碩盛購屋的客戶，每年 ${MEMBER.trips} 次曼谷機場免費接送，來回算一次。`, `通过硕盛购房的客户，每年 ${MEMBER.trips} 次曼谷机场免费接送，来回算一次。`, `Clients who bought through THRONE get ${MEMBER.trips} free Bangkok airport transfers a year. A round trip counts as one.`, `ลูกค้าที่ซื้อผ่าน THRONE รับสิทธิ์รับส่งสนามบินกรุงเทพฯ ฟรีปีละ ${MEMBER.trips} ครั้ง (ไป-กลับนับเป็น 1 ครั้ง)`],
-  memRows: [[['曼谷', '免費'], ['芭達雅', `加 ${MEMBER.pattaya} 泰銖`], ['華欣', `加 ${MEMBER.huahin} 泰銖`]], [['曼谷', '免费'], ['芭提雅', `加 ${MEMBER.pattaya} 泰铢`], ['华欣', `加 ${MEMBER.huahin} 泰铢`]], [['Bangkok', 'Free'], ['Pattaya', `+${MEMBER.pattaya} THB`], ['Hua Hin', `+${MEMBER.huahin} THB`]], [['กรุงเทพฯ', 'ฟรี'], ['พัทยา', `เพิ่ม ${MEMBER.pattaya} บาท`], ['หัวหิน', `เพิ่ม ${MEMBER.huahin} บาท`]]],
-  memNote: ['預約前由專員確認資格與車型。', '预约前由专员确认资格与车型。', 'We confirm eligibility and vehicle type before booking.', 'เจ้าหน้าที่จะตรวจสอบสิทธิ์และประเภทรถก่อนจอง'],
+  memCols: [['單程加價', '轎車、SUV', '廂型車'], ['单程加价', '轿车、SUV', '厢型车'], ['Extra, each way', 'Sedan or SUV', 'Van'], ['ส่วนเพิ่มต่อเที่ยว', 'รถเก๋ง / SUV', 'รถตู้']],
+  memFree: ['免費', '免费', 'Free', 'ฟรี'],
+  memPlaces: [['曼谷', '芭達雅', '華欣'], ['曼谷', '芭提雅', '华欣'], ['Bangkok', 'Pattaya', 'Hua Hin'], ['กรุงเทพฯ', 'พัทยา', 'หัวหิน']],
+  memNote: ['金額為泰銖，去程、回程各收一次。預約前由專員確認資格與車型。', '金额为泰铢，去程、回程各收一次。预约前由专员确认资格与车型。', 'Prices in THB, charged on the way there and again on the way back. We confirm eligibility and vehicle type before booking.', 'ราคาเป็นบาท คิดแยกขาไปและขากลับ เจ้าหน้าที่จะตรวจสอบสิทธิ์และประเภทรถก่อนจอง'],
   tours: ['熱門一日遊', '热门一日游', 'Popular day trips', 'ทริปวันเดียวยอดนิยม'],
   toursNote: ['部分門票與活動另計，實際路線與價格以專員報價為準。', '部分门票与活动另计，实际路线与价格以专员报价为准。', 'Some tickets and activities cost extra. We confirm the final route and price with you.', 'บัตรเข้าชมและกิจกรรมบางรายการมีค่าใช้จ่ายเพิ่ม เจ้าหน้าที่จะยืนยันเส้นทางและราคาอีกครั้ง'],
   tourAsk: ['詢問這條路線', '咨询这条路线', 'Ask about this trip', 'สอบถามทริปนี้'],
