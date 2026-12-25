@@ -37,7 +37,7 @@ export const JGB = { login: 'https://beyond360th.jgbsmart.com/users/login', rent
 const LUX = { wechat: 'Luxuria360', tel: '+66 63 886 1888', line: 'https://page.line.me/luxuria360' };
 
 // Member transfer benefit. Change the numbers here only.
-export const MEMBER = { trips: 2, pattaya: '500', huahin: '1,000' };
+export const MEMBER = { trips: 2, pattaya: '500', huahin: '1,500' };
 
 export const BRANDS = [
   { id: 'living', logo: 'brand-living.png', name: ['BEYOND360 LIVING 全球卓越物業管家', 'BEYOND360 LIVING 全球卓越物业管家', 'BEYOND360 LIVING', 'BEYOND360 LIVING'] },
@@ -242,7 +242,7 @@ export const T = {
   assetsAsk: ['聯絡客服協助登入', '联络客服协助登录', 'Ask support for help', 'ขอความช่วยเหลือจากทีมงาน'],
   risk: ['國外不動產投資具有風險，請詳閱文件並審慎考量再行交易。', '境外不动产投资具有风险，请详阅文件并审慎考虑后再交易。', 'Overseas property carries risk. Read all documents carefully before you commit.', 'การลงทุนอสังหาริมทรัพย์ต่างประเทศมีความเสี่ยง โปรดศึกษาเอกสารให้ครบถ้วนก่อนตัดสินใจ'],
   memTitle: ['會員接送福利', '会员接送福利', 'Member transfer benefit', 'สิทธิ์รถรับส่งสำหรับสมาชิก'],
-  memLead: [`透過碩盛購屋的客戶，每年 ${MEMBER.trips} 次曼谷機場免費接送。`, `通过硕盛购房的客户，每年 ${MEMBER.trips} 次曼谷机场免费接送。`, `Clients who bought through THRONE get ${MEMBER.trips} free Bangkok airport transfers a year.`, `ลูกค้าที่ซื้อผ่าน THRONE รับสิทธิ์รับส่งสนามบินกรุงเทพฯ ฟรีปีละ ${MEMBER.trips} ครั้ง`],
+  memLead: [`透過碩盛購屋的客戶，每年 ${MEMBER.trips} 次曼谷機場免費接送，來回算一次。`, `通过硕盛购房的客户，每年 ${MEMBER.trips} 次曼谷机场免费接送，来回算一次。`, `Clients who bought through THRONE get ${MEMBER.trips} free Bangkok airport transfers a year. A round trip counts as one.`, `ลูกค้าที่ซื้อผ่าน THRONE รับสิทธิ์รับส่งสนามบินกรุงเทพฯ ฟรีปีละ ${MEMBER.trips} ครั้ง (ไป-กลับนับเป็น 1 ครั้ง)`],
   memRows: [[['曼谷', '免費'], ['芭達雅', `加 ${MEMBER.pattaya} 泰銖`], ['華欣', `加 ${MEMBER.huahin} 泰銖`]], [['曼谷', '免费'], ['芭提雅', `加 ${MEMBER.pattaya} 泰铢`], ['华欣', `加 ${MEMBER.huahin} 泰铢`]], [['Bangkok', 'Free'], ['Pattaya', `+${MEMBER.pattaya} THB`], ['Hua Hin', `+${MEMBER.huahin} THB`]], [['กรุงเทพฯ', 'ฟรี'], ['พัทยา', `เพิ่ม ${MEMBER.pattaya} บาท`], ['หัวหิน', `เพิ่ม ${MEMBER.huahin} บาท`]]],
   memNote: ['預約前由專員確認資格與車型。', '预约前由专员确认资格与车型。', 'We confirm eligibility and vehicle type before booking.', 'เจ้าหน้าที่จะตรวจสอบสิทธิ์และประเภทรถก่อนจอง'],
   tours: ['熱門一日遊', '热门一日游', 'Popular day trips', 'ทริปวันเดียวยอดนิยม'],
@@ -256,7 +256,7 @@ export const T = {
   high: ['非常滿意', '非常满意', 'Excellent', 'พอใจมาก'],
   fComment: ['想對我們說的話', '想对我们说的话', 'Anything to add', 'ข้อเสนอแนะเพิ่มเติม'],
   complaint: ['提出客訴', '提出投诉', 'Make a complaint', 'ร้องเรียน'],
-  complaintLead: ['告訴我們發生了什麼事，或直接來電。', '告诉我们发生了什么事，或直接来电。', 'Tell us what happened, or call us.', 'บอกเราว่าเกิดอะไรขึ้น หรือโทรหาเรา'],
+  complaintLead: ['填寫表單，告訴我們發生了什麼事。', '填写表单，告诉我们发生了什么事。', 'Fill in the form and tell us what happened.', 'กรอกแบบฟอร์มเพื่อบอกเราว่าเกิดอะไรขึ้น'],
   fWhen: ['發生日期', '发生日期', 'Date it happened', 'วันที่เกิดเหตุ'],
   fRef: ['房號、訂單或行程', '房号、订单或行程', 'Unit, booking or trip', 'เลขห้อง หมายเลขจอง หรือทริป'],
   fWhat: ['發生了什麼事', '发生了什么事', 'What happened', 'เกิดอะไรขึ้น'],
