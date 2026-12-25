@@ -42,6 +42,10 @@
  ],
  "shortcuts": [
   {
+   "name": "ทรัพย์สิน",
+   "url": "./th/#assets"
+  },
+  {
    "name": "แจ้งความต้องการ",
    "url": "./th/#request"
   },

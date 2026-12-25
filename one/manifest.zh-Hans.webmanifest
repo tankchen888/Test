@@ -42,11 +42,15 @@
  ],
  "shortcuts": [
   {
+   "name": "我的资产",
+   "url": "./zh-cn/#assets"
+  },
+  {
    "name": "提出需求",
    "url": "./zh-cn/#request"
   },
   {
-   "name": "联络",
+   "name": "客服",
    "url": "./zh-cn/#contact"
   }
  ]

@@ -42,11 +42,15 @@
  ],
  "shortcuts": [
   {
+   "name": "我的資產",
+   "url": "./#assets"
+  },
+  {
    "name": "提出需求",
    "url": "./#request"
   },
   {
-   "name": "聯絡",
+   "name": "客服",
    "url": "./#contact"
   }
  ]

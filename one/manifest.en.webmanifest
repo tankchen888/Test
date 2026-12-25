@@ -42,11 +42,15 @@
  ],
  "shortcuts": [
   {
+   "name": "My assets",
+   "url": "./en/#assets"
+  },
+  {
    "name": "Request",
    "url": "./en/#request"
   },
   {
-   "name": "Contact",
+   "name": "Support",
    "url": "./en/#contact"
   }
  ]

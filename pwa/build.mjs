@@ -1,16 +1,17 @@
 // Zero-dependency static build. Usage: node pwa/build.mjs   (writes ./one)
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { SITE_URL, LANGS, CONTACT, OFFICES, CLOCKS, SERVICES, NEWS, T } from './content.mjs';
+import { SITE_URL, LANGS, CONTACT, OFFICES, CLOCKS, SERVICES, BRANDS, TOURS, JGB, NEWS, T } from './content.mjs';
 
-const src = dirname(fileURLToPath(import.meta.url)), out = join(src, '..', 'one');
-rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
+const src = dirname(fileURLToPath(import.meta.url)), out = process.argv[2] || join(src, '..', 'one');
+mkdirSync(out, { recursive: true });
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 10);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const tel = s => 'tel:' + s.replace(/[^\d+]/g, '');
-const asset = (name, ext) => { const b = readFileSync(join(src, `${name}.${ext}`)); const f = `${name}.${hash(b)}.${ext}`; writeFileSync(join(out, f), b); return f; };
+const asset = (name, ext) => { const b = readFileSync(join(src, `${name}.${ext}`)); const f = `${name}.${ext}`; writeFileSync(join(out, f), b); return `${f}?v=${hash(b)}`; };
+const png = readFileSync(join(src, 'icons/logo-group.png')), LOGO = { h: 36, w: Math.round(36 * png.readUInt32BE(16) / png.readUInt32BE(20)) };
 const css = asset('app', 'css'), js = asset('app', 'js');
 cpSync(join(src, 'icons'), join(out, 'icons'), { recursive: true });
 
@@ -20,17 +21,35 @@ function page(L, i) {
   const copy = v => `<button class="copy" type="button" data-copy="${esc(v)}">${esc(t('copy'))}</button>`;
   const row = (k, v) => `<div class="fact"><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
   const phones = a => a.map(n => `<a href="${tel(n)}">${esc(n)}</a>`).join('<br>');
-  const list = SERVICES.map(s => `<li><a class="task" href="#service-${s.id}"><b>${esc(s.title[i])}</b><span>${esc(s.brand[i])}</span></a></li>`).join('');
+  const entry = s => `<li><a class="task" ${s.open ? `href="${esc(s.open[i])}" target="_blank" rel="noopener"` : `href="#service-${s.id}"`}><b>${esc(s.title[i])}${s.open ? `<span class="vh"> (${esc(t('external'))})</span>` : ''}</b><span>${esc(s.lead[i])}</span></a></li>`;
+  const brands = BRANDS.map(g => `<section class="brand${g.logo ? '' : ' wide'}"><h2>${g.logo ? `<img src="${up}icons/${g.logo}" width="56" height="56" alt="">` : ''}<span>${esc(g.name[i])}</span></h2><ul class="tasks">${SERVICES.filter(s => s.group === g.id).map(entry).join('')}</ul></section>`).join('');
+  const pages = SERVICES.filter(s => !s.open);
+  const opt = `${SERVICES.map(s => `<option value="${s.id}">${esc(s.title[i])}</option>`).join('')}<option value="other">${esc(t('fOther'))}</option>`;
+  const label = (k, o = '') => `<span>${esc(t(k))}${o ? '' : ` <em>${esc(t('optional'))}</em>`}</span>`;
+  const field = (k, name, attr = '', req = '') => `<label>${label(k, req)}<input name="${name}" data-label="${esc(t(k))}" ${req} ${attr}></label>`;
+  const area = (k, name, req = '') => `<label>${label(k, req)}<textarea name="${name}" rows="4" data-label="${esc(t(k))}" ${req}></textarea></label>`;
+  const pick = k => `<label>${esc(t(k))}<select name="service" data-label="${esc(t(k))}">${opt}</select></label>`;
+  const form = (id, head, body) => `<form id="${id}-form" data-head="${esc(t(head))}" novalidate autocomplete="on">${body}
+<fieldset><legend>${esc(t('send'))}</legend><p class="small">${esc(t('sendLead'))}</p><p class="err" role="alert"></p><div class="send">
+<button class="btn" type="button" data-send="whatsapp" data-not-cn>${esc(t('viaWa'))}</button>
+<button class="btn" type="button" data-send="line" data-not-cn>${esc(t('viaLine'))}</button>
+<button class="btn" type="button" data-send="wechat">${esc(t('viaWx'))}</button>
+<button class="btn ghost" type="button" data-send="email">${esc(t('viaMail'))}</button></div></fieldset>
+<output></output></form>`;
+  const care = `<ul class="tasks"><li><a class="task" href="#survey"><b>${esc(t('survey'))}</b><span>${esc(t('surveyLead'))}</span></a></li><li><a class="task" href="#complaint"><b>${esc(t('complaint'))}</b><span>${esc(t('complaintLead'))}</span></a></li></ul>`;
+  const member = `<section class="member"><h2>${esc(t('memTitle'))}</h2><p>${esc(t('memLead'))}</p><dl>${t('memRows').map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="small">${esc(t('memNote'))}</p></section>`;
+  const tours = `<h2>${esc(t('tours'))}</h2><div class="tours">${TOURS.map(([n, h, s]) => `<details><summary><b>${esc(n[i])}</b>${h ? `<span>${h}</span>` : ''}</summary><p>${esc(s[i])}</p><p><a class="btn ghost" href="#request" data-service="daytour" data-detail="${esc(n[i])}">${esc(t('tourAsk'))}</a></p></details>`).join('')}</div><p class="small">${esc(t('toursNote'))}</p>`;
   const steps = a => `<ol>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
   const wa = `https://wa.me/${CONTACT.whatsapp}`;
   const navs = Object.keys(T.nav).map(k => `<a href="#${k}" data-nav="${k}">${esc(T.nav[k][i])}</a>`).join('');
-  const detail = s => `<section class="view" id="service-${s.id}" data-tab="services" data-title="${esc(s.title[i])}">
-<a class="back" href="#services">${esc(t('back'))}</a>
+  const detail = s => `<section class="view" id="service-${s.id}" data-tab="home" data-title="${esc(s.title[i])}">
+<a class="back" href="#home">${esc(t('back'))}</a>
 <h1 tabindex="-1">${esc(s.title[i])}</h1><p class="brandline">${esc(s.brand[i])}</p><p class="lead">${esc(s.lead[i])}</p>
 <ul class="points">${s.points.map(p => `<li>${esc(p[i])}</li>`).join('')}</ul>
-${s.note ? `<p class="note">${esc(s.note[i])}</p>` : ''}
-<div class="actions"><a class="btn" href="#request" data-service="${s.id}">${esc(t('ask'))}</a>${ext(s.url.replace('{site}', s.id === 'accomy' ? '' : L.site), t('visit'), 'btn ghost')}</div>
-${s.more ? `<p>${ext(s.more, t('projects'))}</p>` : ''}
+${s.member ? member : ''}
+<div class="actions"><a class="btn" href="#request" data-service="${s.id}">${esc(t('ask'))}</a>${ext(s.url.replace('{site}', s.id === 'accomy' ? '' : L.site), s.visit ? s.visit[i] : t('visit'), 'btn ghost')}</div>
+${s.more ? `<p>${ext(s.more, t('resale'))}</p>` : ''}
+${s.tours ? tours : ''}
 <h2>${esc(t('direct'))}</h2><dl class="facts">
 ${row(t('phone'), phones([s.tel || OFFICES[0].tel[0]]))}
 ${row(t('wechat'), `<span>${esc(s.wechat || CONTACT.wechat)}</span>${copy(s.wechat || CONTACT.wechat)}`)}
@@ -38,7 +57,7 @@ ${row(t('wechat'), `<span>${esc(s.wechat || CONTACT.wechat)}</span>${copy(s.wech
   const data = { base: up, name: T.name, clocks: CLOCKS.map(c => ({ tz: c.tz, name: c.name[i] })), contact: CONTACT,
     wechat: Object.fromEntries(SERVICES.map(s => [s.id, s.wechat || CONTACT.wechat])), line: Object.fromEntries(SERVICES.map(s => [s.id, s.line || CONTACT.line])),
     langs: LANGS.map(l => ({ code: l.code, dir: l.dir, label: l.label })),
-    t: Object.fromEntries(['fService', 'fName', 'fPlace', 'fDate', 'fDetail', 'msgHead', 'wxDone', 'copied', 'copyFail', 'fNeed'].map(k => [k, t(k)])) };
+    t: Object.fromEntries(['wxDone', 'copied', 'copyFail', 'fMissing'].map(k => [k, t(k)])) };
   const ld = { '@context': 'https://schema.org', '@type': 'Organization', name: 'BEYOND360 GROUP', url: 'https://www.beyond360group.com/', slogan: '盛情築就，世代豐碩', foundingDate: '2014' };
   return `<!doctype html>
 <html lang="${L.code}">
@@ -66,35 +85,36 @@ ${LANGS.map(l => `<link rel="alternate" hreflang="${l.code}" href="${SITE_URL}${
 </head>
 <body>
 <a class="skip" href="#main">${esc(t('skip'))}</a>
-<header class="top"><a class="mark" href="#home">BEYOND<span>360</span> ONE</a><nav class="tabs" aria-label="${T.name}">${navs}</nav></header>
+<header class="top"><a class="mark" href="#home"><img src="${up}icons/logo-group.png" width="${LOGO.w}" height="${LOGO.h}" alt="BEYOND360 GROUP"></a><nav class="tabs" aria-label="${T.name}">${navs}</nav></header>
 <p class="bar" id="langbar" hidden></p>
 <p class="bar" id="offline" role="status" hidden>${esc(t('offline'))}</p>
 <main id="main" tabindex="-1">
 <section class="view" id="home" data-tab="home">
 <div class="hero"><div><h1 tabindex="-1">${esc(t('slogan')).replace('\n', '<br>')}</h1><p>${esc(t('sub'))}</p><a class="btn sun" href="#request">${esc(t('cta'))}</a></div>
 <figure class="dial"><svg id="dial" viewBox="0 0 200 200" aria-hidden="true"></svg><figcaption><p>${esc(t('now'))}</p><ul id="clocks">${CLOCKS.map(c => `<li><i></i><span>${esc(c.name[i])}</span><time>--:--</time></li>`).join('')}</ul></figcaption></figure></div>
-<div class="pad"><h2>${esc(t('need'))}</h2><ul class="tasks">${list}</ul>
-<h2>${esc(t('news'))}</h2>${t('newsLang') ? `<p class="small">${esc(t('newsLang'))}</p>` : ''}<ul class="news">${NEWS.map(n => `<li>${ext(n.url, n.title[i])}</li>`).join('')}</ul>
-<p>${ext('https://www.beyond360group.com' + L.site + '/group-news', t('newsAll'))}</p></div>
+<div class="pad"><section class="asset"><div><h2>${esc(t('assetsTitle'))}</h2><p>${esc(t('assetsLead'))}</p></div><div class="actions">${ext(JGB.login, t('assetsBtn'), 'btn')}<a href="#assets">${esc(t('assetsMore'))}</a></div></section>
+<div class="brands">${brands}</div><p class="small risk">${esc(t('risk'))}</p>
+<h2>${esc(t('news'))}</h2>${t('newsLang') ? `<p class="small">${esc(t('newsLang'))}</p>` : ''}<ul class="tasks">${NEWS.map(n => `<li><a class="task" href="${esc(n.by ? n.by[i] : n.url)}" target="_blank" rel="noopener"><b>${esc(n.title[i])}<span class="vh"> (${esc(t('external'))})</span></b></a></li>`).join('')}</ul>
+<h2>${esc(t('care'))}</h2>${care}</div>
 </section>
-<section class="view" id="services" data-tab="services" data-title="${esc(T.nav.services[i])}"><h1 tabindex="-1">${esc(T.nav.services[i])}</h1><ul class="tasks full">${SERVICES.map(s => `<li><a class="task" href="#service-${s.id}"><b>${esc(s.title[i])}</b><span>${esc(s.lead[i])}</span></a></li>`).join('')}</ul></section>
-${SERVICES.map(detail).join('\n')}
+<section class="view" id="assets" data-tab="assets" data-title="${esc(t('assetsTitle'))}"><h1 tabindex="-1">${esc(t('assetsTitle'))}</h1><p class="lead">${esc(t('assetsLead'))}</p>
+<div class="actions">${ext(JGB.login, t('assetsBtn'), 'btn')}</div><p class="small">${esc(t('assetsSafe'))}</p>
+<h2>${esc(t('assetsSee'))}</h2><ul class="points cols">${t('assetsList').map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+<h2>${esc(t('assetsHelp'))}</h2><p><a href="#contact">${esc(t('assetsAsk'))}</a></p></section>
+${pages.map(detail).join('\n')}
 <section class="view" id="request" data-tab="request" data-title="${esc(t('reqTitle'))}"><h1 tabindex="-1">${esc(t('reqTitle'))}</h1><p class="lead">${esc(t('reqLead'))}</p>
-<form id="form" novalidate autocomplete="on">
-<label>${esc(t('fService'))}<select name="service">${SERVICES.map(s => `<option value="${s.id}">${esc(s.title[i])}</option>`).join('')}<option value="other">${esc(t('fOther'))}</option></select></label>
-<label>${esc(t('fDetail'))}<textarea name="detail" rows="4" required aria-describedby="hint err"></textarea></label><p class="small" id="hint">${esc(t('fHint'))}</p><p class="err" id="err" role="alert"></p>
-<div class="two"><label><span>${esc(t('fPlace'))} <em>${esc(t('optional'))}</em></span><input name="place"></label><label><span>${esc(t('fDate'))} <em>${esc(t('optional'))}</em></span><input name="date" type="date"></label></div>
-<label><span>${esc(t('fName'))} <em>${esc(t('optional'))}</em></span><input name="name" autocomplete="name"></label>
-<fieldset><legend>${esc(t('send'))}</legend><div class="send">
-<button class="btn" type="button" data-send="whatsapp" data-not-cn>${esc(t('viaWa'))}</button>
-<button class="btn" type="button" data-send="line" data-not-cn>${esc(t('viaLine'))}</button>
-<button class="btn" type="button" data-send="wechat">${esc(t('viaWx'))}</button>
-<button class="btn ghost" type="button" data-send="email">${esc(t('viaMail'))}</button></div></fieldset>
-<output id="result"></output></form></section>
+${form('request', 'msgHead', `${pick('fService')}${area('fDetail', 'detail', 'required')}<p class="small hint">${esc(t('fHint'))}</p>
+<div class="two">${field('fPlace', 'place')}${field('fDate', 'date', 'type="date"')}</div>${field('fName', 'name', 'autocomplete="name"')}`)}</section>
+<section class="view" id="survey" data-tab="contact" data-title="${esc(t('survey'))}"><a class="back" href="#contact">${esc(T.nav.contact[i])}</a><h1 tabindex="-1">${esc(t('survey'))}</h1><p class="lead">${esc(t('surveyLead'))}</p>
+${form('survey', 'msgSurvey', `${pick('fAbout')}${t('surveyQ').map((q, n) => `<fieldset class="rate" data-label="${esc(q)}"><legend>${esc(q)}</legend><div>${[1, 2, 3, 4, 5].map(v => `<label><input type="radio" name="q${n}" value="${v}"${v === 1 ? ' required' : ''}><span>${v}</span></label>`).join('')}</div><p class="small" aria-hidden="true"><span>${esc(t('low'))}</span><span>${esc(t('high'))}</span></p></fieldset>`).join('')}${area('fComment', 'comment')}${field('fName', 'name', 'autocomplete="name"')}`)}</section>
+<section class="view" id="complaint" data-tab="contact" data-title="${esc(t('complaint'))}"><a class="back" href="#contact">${esc(T.nav.contact[i])}</a><h1 tabindex="-1">${esc(t('complaint'))}</h1><p class="lead">${esc(t('complaintLead'))}</p>
+<dl class="facts">${OFFICES.slice(0, 2).map(o => row(o.name[i], phones(o.tel))).join('')}</dl>
+${form('complaint', 'msgComplaint', `${pick('fAbout')}${area('fWhat', 'what', 'required')}<div class="two">${field('fRef', 'ref')}${field('fWhen', 'when', 'type="date"')}</div>${area('fWish', 'wish')}<div class="two">${field('fName', 'name', 'autocomplete="name"', 'required')}${field('fReach', 'reach', '', 'required')}</div>`)}</section>
 <section class="view" id="contact" data-tab="contact" data-title="${esc(t('conTitle'))}"><h1 tabindex="-1">${esc(t('conTitle'))}</h1>
 <h2>${esc(t('quick'))}</h2><dl class="facts">
 <div class="fact" data-not-cn><dt>WhatsApp</dt><dd>${ext(wa, '+66 88 618 6688')}</dd></div><div class="fact" data-not-cn><dt>LINE</dt><dd>${ext(CONTACT.line, 'LINE')}</dd></div>
 ${row(t('wechat'), `<span>${CONTACT.wechat}</span>${copy(CONTACT.wechat)}`)}${row('Email', `<a href="mailto:${CONTACT.email}">${CONTACT.email}</a>`)}</dl>
+<h2>${esc(t('care'))}</h2>${care}
 <h2>${esc(t('offices'))}</h2><div class="offices">${OFFICES.map(o => `<article><h3>${esc(o.name[i])}</h3><dl class="facts">${row(t('phone'), phones(o.tel))}${o.wechat ? row(t('wechat'), `<span>${esc(o.wechat)}</span>${copy(o.wechat)}`) : ''}${o.email ? row('Email', `<a href="mailto:${o.email}">${o.email}</a>`) : ''}${o.address ? row(t('address'), `<span>${esc(o.address)}</span>${copy(o.address)}`) : ''}</dl></article>`).join('')}</div></section>
 <section class="view" id="more" data-tab="more" data-title="${esc(t('moreTitle'))}"><h1 tabindex="-1">${esc(t('moreTitle'))}</h1>
 <h2>${esc(t('language'))}</h2><p class="langs">${LANGS.map(l => `<a href="${up}${l.dir}" lang="${l.code}" data-lang="${l.code}"${l.code === L.code ? ' aria-current="true"' : ''}>${l.label}</a>`).join('')}</p>
@@ -110,13 +130,14 @@ ${row(t('wechat'), `<span>${CONTACT.wechat}</span>${copy(CONTACT.wechat)}`)}${ro
 `;
 }
 
-const pre = ['icons/icon-192.png', 'icons/apple-touch-icon.png', css, js], sums = [css, js];
+const art = readdirSync(join(src, 'icons')).sort();
+const pre = ['icons/icon-192.png', 'icons/apple-touch-icon.png', ...art.filter(f => /^(logo|brand)-/.test(f)).map(f => 'icons/' + f), css, js], sums = [css, js, ...art.map(f => hash(readFileSync(join(src, 'icons', f))))];
 LANGS.forEach((L, i) => {
   mkdirSync(join(out, L.dir), { recursive: true });
   const html = page(L, i); writeFileSync(join(out, L.dir, 'index.html'), html);
   const m = JSON.stringify({ id: 'beyond360-one', name: T.name, short_name: 'Beyond360', description: T.desc[i], lang: L.code, start_url: `./${L.dir}`, scope: './', display: 'standalone', background_color: '#001a4d', theme_color: '#001a4d', categories: ['lifestyle', 'travel', 'business'],
     icons: [192, 512].flatMap(s => [{ src: `icons/icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any' }, { src: `icons/maskable-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'maskable' }]),
-    shortcuts: [['request', T.nav.request[i]], ['contact', T.nav.contact[i]]].map(([h, n]) => ({ name: n, url: `./${L.dir}#${h}` })) }, null, 1);
+    shortcuts: [['assets', T.nav.assets[i]], ['request', T.nav.request[i]], ['contact', T.nav.contact[i]]].map(([h, n]) => ({ name: n, url: `./${L.dir}#${h}` })) }, null, 1);
   writeFileSync(join(out, `manifest.${L.code}.webmanifest`), m);
   pre.push(`./${L.dir}`, `manifest.${L.code}.webmanifest`); sums.push(html, m);
 });

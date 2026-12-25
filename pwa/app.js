@@ -59,24 +59,33 @@
   }
   $$('[data-copy]').forEach(b => { const label = b.textContent; b.addEventListener('click', async () => { if (await copy(b.dataset.copy)) { b.textContent = D.t.copied; setTimeout(() => { b.textContent = label; }, 1800); } else getSelection().selectAllChildren(b.previousElementSibling); }); });
 
-  // Request form: builds a message on the device and hands it to the visitor's own app
-  const form = $('#form'), F = form.elements, out = $('#result'), err = $('#err');
-  form.addEventListener('submit', e => e.preventDefault());
-  $$('[data-service]').forEach(a => a.addEventListener('click', () => { F.service.value = a.dataset.service; }));
-  F.detail.addEventListener('input', () => { err.textContent = ''; F.detail.removeAttribute('aria-invalid'); out.textContent = ''; });
-  $$('[data-send]').forEach(b => b.addEventListener('click', async () => {
-    out.textContent = '';
-    if (!F.detail.value.trim()) { err.textContent = D.t.fNeed; F.detail.setAttribute('aria-invalid', 'true'); F.detail.focus(); return; }
-    const svc = F.service.value, colon = lang.startsWith('zh') ? '：' : ': ';
-    const text = [D.t.msgHead, D.t.fService + colon + F.service.selectedOptions[0].text, ...['place', 'date', 'name', 'detail'].filter(k => F[k].value.trim()).map(k => D.t['f' + k[0].toUpperCase() + k.slice(1)] + colon + F[k].value.trim())].join('\n');
-    const how = b.dataset.send;
-    if (how === 'whatsapp') { open(`https://wa.me/${D.contact.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); return; }
-    if (how === 'email') { location.href = `mailto:${D.contact.email}?subject=${encodeURIComponent(D.name + ' - ' + F.service.selectedOptions[0].text)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`; return; }
-    const done = copy(text);
-    if (how === 'line') open(D.line[svc] || D.contact.line, '_blank', 'noopener');
-    const ok = await done;
-    out.textContent = !ok ? D.t.copyFail + '\n\n' + text : how === 'wechat' ? D.t.wxDone.replace('{id}', D.wechat[svc] || D.contact.wechat) : D.t.copied;
+  // Forms: build a message on the device and hand it to the visitor's own app
+  let filled = '';
+  $$('[data-service]').forEach(a => a.addEventListener('click', () => {
+    const F = $('#request-form').elements, d = a.dataset.detail || ''; F.service.value = a.dataset.service;
+    if (!F.detail.value.trim() || F.detail.value === filled) { F.detail.value = d; filled = d; }
   }));
+  $$('form').forEach(form => {
+    const F = form.elements, err = $('.err', form), out = $('output', form), colon = lang.startsWith('zh') ? '：' : ': ';
+    const clear = e => { err.textContent = out.textContent = ''; (e.target.type === 'radio' ? $$(`[name=${e.target.name}]`, form) : [e.target]).forEach(x => x.removeAttribute('aria-invalid')); };
+    form.addEventListener('submit', e => e.preventDefault()); form.addEventListener('input', clear);
+    const rows = () => $$('[data-label]', form).map(x => {
+      const radio = x.matches('fieldset') && $('input:checked', x), first = x.matches('fieldset') ? $('input', x) : x;
+      const v = x.matches('fieldset') ? (radio ? radio.value + ' / 5' : '') : x.matches('select') ? x.selectedOptions[0].text : x.value.trim();
+      return { label: x.dataset.label, v, first, missing: first.required && !v };
+    });
+    $$('[data-send]', form).forEach(b => b.addEventListener('click', async () => {
+      const all = rows(), miss = all.filter(r => r.missing), svc = F.service.value, how = b.dataset.send; out.textContent = err.textContent = '';
+      if (miss.length) { err.textContent = D.t.fMissing + miss.map(r => r.label).join(lang.startsWith('zh') ? '、' : ', '); miss.forEach(r => r.first.setAttribute('aria-invalid', 'true')); miss[0].first.focus(); return; }
+      const head = form.dataset.head, text = [head, ...all.filter(r => r.v).map(r => r.label + colon + r.v)].join('\n');
+      if (how === 'whatsapp') { open(`https://wa.me/${D.contact.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); return; }
+      if (how === 'email') { location.href = `mailto:${D.contact.email}?subject=${encodeURIComponent(head + ' ' + F.service.selectedOptions[0].text)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`; return; }
+      const done = copy(text);
+      if (how === 'line') open(D.line[svc] || D.contact.line, '_blank', 'noopener');
+      const ok = await done;
+      out.textContent = !ok ? D.t.copyFail + '\n\n' + text : how === 'wechat' ? D.t.wxDone.replace('{id}', D.wechat[svc] || D.contact.wechat) : D.t.copied;
+    }));
+  });
 
   // Connection
   const net = () => { $('#offline').hidden = navigator.onLine; }; addEventListener('online', net); addEventListener('offline', net); net();
